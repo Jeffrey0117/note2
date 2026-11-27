@@ -1,10 +1,10 @@
 <template>
   <div
     v-if="note"
-    class="editor relative px-6 pb-6"
+    class="editor relative px-4 pb-6"
   >
     <template v-if="editor">
-      <note-menu v-bind="{ editor, id, note }" class="mb-2" />
+      <note-menu v-bind="{ editor, id, note }" class="mb-1" />
       <transition
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0 translate-y-4"
@@ -24,7 +24,7 @@
     <div
       ref="titleDiv"
       contenteditable="true"
-      class="text-3xl outline-none block font-bold bg-transparent w-full mb-6 cursor-text title-placeholder"
+      class="text-2xl outline-none block font-bold bg-transparent w-full mb-2 cursor-text title-placeholder"
       :placeholder="translations.editor.untitledNote"
       @input="updateNote({ title: $event.target.innerText })"
       @keydown="disallowedEnter"

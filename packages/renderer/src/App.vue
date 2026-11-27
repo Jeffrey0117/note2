@@ -126,10 +126,6 @@ export default {
       'app:set-zoom',
       appStore.setting.zoomLevel || 1
     );
-    window.electron.ipcRenderer.callMain(
-      'app:change-menu-visibility',
-      appStore.setting.visibilityMenubar !== true || false
-    );
 
     const state = reactive({
       zoomLevel: appStore.setting.zoomLevel || 1.0,

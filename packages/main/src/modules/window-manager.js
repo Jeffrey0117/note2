@@ -12,8 +12,10 @@ export class WindowManager {
 
   async createWindow() {
     const mainWindowState = windowStateKeeper({
-      defaultWidth: 1000,
-      defaultHeight: 800,
+      // 換了檔名，之前記住的大視窗尺寸就不會再套回來
+      file: 'note2-window.json',
+      defaultWidth: 400,
+      defaultHeight: 680,
     });
 
     this.mainWindow = new BrowserWindow({
@@ -22,6 +24,9 @@ export class WindowManager {
       y: mainWindowState.y,
       width: mainWindowState.width,
       height: mainWindowState.height,
+      minWidth: 300,
+      minHeight: 360,
+      autoHideMenuBar: true,
       backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#FFFFFF',
       webPreferences: {
         preload: join(__dirname, '../../preload/dist/index.cjs'),
@@ -33,7 +38,7 @@ export class WindowManager {
     });
 
     mainWindowState.manage(this.mainWindow);
-    this.mainWindow.setMenuBarVisibility(true);
+    this.mainWindow.setMenuBarVisibility(false);
 
     this.setupWindowEvents();
     await this.loadPage();

@@ -1,7 +1,7 @@
 <template>
   <!-- 備忘錄上面只有三顆：返回、核對清單、刪除。其他格式用鍵盤打。 -->
   <div
-    class="note-bar sticky top-0 z-20 flex items-center py-2 -mx-6 px-6 no-print"
+    class="note-bar sticky top-0 z-20 flex items-center py-1 -mx-4 px-2 no-print"
     :class="{ 'is-scrolled': scrolled }"
   >
     <button v-tooltip="'返回'" class="note-bar__btn" @click="goBack">

@@ -1,8 +1,8 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <template>
-  <div class="px-6 pt-5">
-    <div class="flex items-center justify-between mb-4">
-      <h1 class="text-3xl font-bold">
+  <div class="px-3 pt-3">
+    <div class="flex items-center justify-between mb-2 pl-3">
+      <h1 class="text-2xl font-bold">
         {{ translations.sidebar.notes || '-' }}
       </h1>
       <create-buttons />
@@ -17,7 +17,7 @@
     />
   </div>
   <div
-    class="px-6 pb-5"
+    class="px-3 pb-5"
     @mousedown="handleMouseDown"
     @mousemove="handleMouseMove"
   >

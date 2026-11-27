@@ -1,14 +1,14 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <template>
-  <div class="px-6 pt-5">
-    <div class="flex flex-col gap-2 mb-6">
+  <div class="px-3 pt-3">
+    <div class="flex flex-col gap-1 mb-2 pl-3">
       <div class="flex items-center gap-3 min-w-0">
         <v-remixicon
           name="riFolder5Fill"
           class="w-6 h-6 flex-shrink-0 text-primary"
         />
         <h1
-          class="text-2xl md:text-3xl font-bold flex-1 min-w-0 truncate whitespace-nowrap"
+          class="text-2xl font-bold flex-1 min-w-0 truncate whitespace-nowrap"
         >
           {{ folder.name || translations.index.untitledFolder }}
         </h1>
@@ -68,7 +68,7 @@
     />
   </div>
   <div
-    class="px-6 pb-5"
+    class="px-3 pb-5"
     @mousedown="handleMouseDown"
     @mousemove="handleMouseMove"
   >
