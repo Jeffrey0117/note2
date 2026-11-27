@@ -1,9 +1,12 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <template>
   <div class="container pt-5">
-    <h1 class="text-3xl mb-8 font-bold">
-      {{ translations.sidebar.notes || '-' }}
-    </h1>
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="text-3xl font-bold">
+        {{ translations.sidebar.notes || '-' }}
+      </h1>
+      <create-buttons />
+    </div>
     <home-search
       v-model:query="state.query"
       v-model:label="state.activeLabel"
@@ -165,12 +168,20 @@ import { useFolderStore } from '../store/folder';
 import HomeSearch from '../components/home/HomeSearch.vue';
 import FolderTree from '../components/home/FolderTree.vue';
 import Actions from '../components/home/Actions.vue';
+import CreateButtons from '../components/home/CreateButtons.vue';
 import { useSelection } from '@/composable/selection';
 import { useDragAndDrop } from '@/composable/dragAndDrop';
 import { useAppStore } from '@/store/app';
 
 export default {
-  components: { HomeNoteCard, HomeSearch, HomeFolderCard, FolderTree, Actions },
+  components: {
+    HomeNoteCard,
+    HomeSearch,
+    HomeFolderCard,
+    FolderTree,
+    Actions,
+    CreateButtons,
+  },
   setup() {
     const appStore = useAppStore();
     const translations = ref({

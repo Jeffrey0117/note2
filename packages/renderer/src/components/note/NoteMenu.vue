@@ -3,6 +3,14 @@
     class="bg-white dark:bg-neutral-800 border overflow-x-auto z-20 top-2 w-full left-0 p-1 sticky rounded-lg shadow-lg no-print no-scrollbar"
   >
     <div class="w-full h-full flex items-center">
+      <button
+        v-tooltip.group="'返回'"
+        class="transition hoverable h-8 px-1 rounded-lg"
+        @click="goBack"
+      >
+        <v-remixicon name="riArrowDownLine" class="rotate-90" />
+      </button>
+      <hr class="border-r mx-2 h-6" />
       <!-- 文字樣式：標題／大標／小標／內文 -->
       <ui-popover padding="p-2 flex flex-col print:hidden">
         <template #trigger>
@@ -247,6 +255,12 @@ export default {
       chain().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run();
     }
 
+    function goBack() {
+      const from = router.options.history.state.back;
+      if (from && from.includes('/folder/')) router.back();
+      else router.push('/');
+    }
+
     function deleteNote() {
       dialog.confirm({
         title: translations.value.card.confirmPrompt,
@@ -261,6 +275,7 @@ export default {
 
     const shortcuts = {
       'mod+shift+d': deleteNote,
+      'alt+left': goBack,
     };
     Mousetrap.bind(Object.keys(shortcuts), (event, combo) => {
       shortcuts[combo]();
@@ -283,6 +298,7 @@ export default {
       isTableActive,
       editorImage,
       insertTable,
+      goBack,
       deleteNote,
     };
   },

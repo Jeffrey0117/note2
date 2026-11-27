@@ -3,20 +3,16 @@
   <div class="container pt-5">
     <div class="flex flex-col gap-2 mb-6">
       <div class="flex items-center gap-3 min-w-0">
-        <span v-if="folder.icon" class="text-2xl select-none flex-shrink-0">
-          {{ folder.icon }}
-        </span>
         <v-remixicon
-          v-else
           name="riFolder5Fill"
-          class="w-6 h-6 flex-shrink-0"
-          :style="{ color: folder.color || '#6B7280' }"
+          class="w-6 h-6 flex-shrink-0 text-primary"
         />
         <h1
           class="text-2xl md:text-3xl font-bold flex-1 min-w-0 truncate whitespace-nowrap"
         >
           {{ folder.name || translations.index.untitledFolder }}
         </h1>
+        <create-buttons />
       </div>
 
       <nav aria-label="Breadcrumb" class="text-sm">
@@ -204,6 +200,7 @@ import { useTranslation } from '@/composable/translations';
 import { useRoute, useRouter } from 'vue-router';
 import { useNoteStore } from '@/store/note';
 import { useLabelStore } from '@/store/label';
+import CreateButtons from '@/components/home/CreateButtons.vue';
 import { useDialog } from '@/composable/dialog';
 import {
   sortArray,
@@ -224,7 +221,7 @@ import { useDragAndDrop } from '@/composable/dragAndDrop';
 import { useAppStore } from '@/store/app';
 
 export default {
-  components: { HomeNoteCard, HomeSearch, HomeFolderCard, FolderTree, Actions },
+  components: { HomeNoteCard, HomeSearch, HomeFolderCard, FolderTree, Actions, CreateButtons },
   setup() {
     const appStore = useAppStore();
     const translations = ref({

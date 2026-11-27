@@ -1,11 +1,5 @@
 <template>
-  <app-sidebar v-show="!store.inReaderMode" />
-  <div
-    v-show="store.inReaderMode"
-    class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"
-  ></div>
-
-  <main v-if="retrieved" :class="{ 'pl-16 print:p-2': !store.inReaderMode }">
+  <main v-if="retrieved">
     <router-view />
   </main>
   <div
@@ -23,15 +17,14 @@ import { ref, onMounted, onUnmounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTheme } from './composable/theme';
 import { useStore } from './store';
-import AppSidebar from './components/app/AppSidebar.vue';
+import { useNoteStore } from './store/note';
+import { useCreateActions } from './composable/createActions';
+import { seedWelcomeNote } from './utils/welcome-note';
 import Mousetrap from '@/lib/mousetrap';
 import { useAppStore } from './store/app';
 import { useTranslation } from './composable/translations';
 
 export default {
-  components: {
-    AppSidebar,
-  },
   setup() {
     const theme = useTheme();
     const store = useStore();
@@ -100,7 +93,27 @@ export default {
       appStore.updateToStorage();
     });
 
-    store.retrieve().then(() => (retrieved.value = true));
+    store.retrieve().then(async () => {
+      await seedWelcomeNote(useNoteStore());
+      retrieved.value = true;
+    });
+
+    // 全域快速鍵。首頁離開時會把快速鍵清掉，所以每次換頁重綁一次。
+    const { addNote, addFolder } = useCreateActions();
+    const shortcuts = {
+      'mod+n': addNote,
+      'mod+shift+f': addFolder,
+      'mod+shift+n': () => router.push('/'),
+      'mod+shift+l': () => theme.setTheme(theme.isDark() ? 'light' : 'dark'),
+    };
+    const bindShortcuts = () =>
+      Mousetrap.bind(Object.keys(shortcuts), (event, combo) => {
+        event.preventDefault();
+        shortcuts[combo]();
+      });
+    bindShortcuts();
+    router.afterEach(() => setTimeout(bindShortcuts, 0));
+    window.addNote = addNote;
 
     if (appStore.setting.openLastEdited) {
       const lastNoteEdit = appStore.setting.lastNoteEdit;

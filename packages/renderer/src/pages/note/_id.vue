@@ -3,21 +3,6 @@
     v-if="note"
     class="editor mx-auto relative px-4 lg:px-0 pb-6"
   >
-    <button
-      v-if="
-        (showBack && !store.inReaderMode) ||
-        ($route.query.linked && !store.inReaderMode)
-      "
-      class="ltr:left-0 rtl:right-0 ml-24 mt-4 fixed group print:hidden"
-      title="返回"
-      @click="goBack"
-    >
-      <v-remixicon
-        name="riArrowDownLine"
-        class="mr-2 -ml-1 rtl:ml-0 group-hover:-translate-x-1 transform transition rotate-90 rtl:-rotate-90"
-      />
-    </button>
-
     <template v-if="editor">
       <note-menu v-bind="{ editor, id, note }" class="mb-6" />
       <transition
@@ -97,34 +82,6 @@ export default {
 
     const id = computed(() => route.params.id);
     const note = computed(() => noteStore.getById(id.value));
-
-    const showBack = computed(() => {
-      const back = router.options.history.state.back;
-      if (!back) return false;
-      if (back === '/' || back.includes('/#/?')) return false;
-      return true;
-    });
-
-    function goBack() {
-      const from = router.options.history.state.back;
-
-      if (!from) {
-        router.push('/');
-        return;
-      }
-
-      if (from.includes('/folder/') || from.includes('/archive/')) {
-        router.go(-1);
-        return;
-      }
-
-      if (from.includes('/note/')) {
-        router.go(-1);
-        return;
-      }
-
-      router.push('/');
-    }
 
     const autoScroll = debounce(() => {
       if (!noteEditor.value) {
@@ -208,14 +165,9 @@ export default {
     );
 
     onMounted(() => {
-      Mousetrap.bind(['mod+f', 'alt+left'], (event, combo) => {
-        if (combo === 'mod+f') {
-          document.querySelector('.editor-search input')?.focus();
-
-          showSearch.value = true;
-        } else if (route.query.linked) {
-          router.back();
-        }
+      Mousetrap.bind('mod+f', () => {
+        document.querySelector('.editor-search input')?.focus();
+        showSearch.value = true;
       });
     });
     onBeforeRouteLeave(async () => {
@@ -286,9 +238,7 @@ export default {
 
     return {
       id,
-      showBack,
       titleDiv,
-      goBack,
       noteEditor,
       note,
       translations,
