@@ -3,6 +3,9 @@ import { BrowserWindow, shell, nativeTheme } from 'electron';
 import windowStateKeeper from 'electron-window-state';
 import { join } from 'path';
 import { URL } from 'url';
+import { existsSync } from 'fs';
+
+const iconPath = join(__dirname, '../../../buildResources/icon.png');
 
 export class WindowManager {
   constructor() {
@@ -27,6 +30,8 @@ export class WindowManager {
       minWidth: 300,
       minHeight: 360,
       autoHideMenuBar: true,
+      // 從原始碼跑的時候視窗圖示吃這張；裝好的版本用執行檔自己的圖示
+      ...(existsSync(iconPath) ? { icon: iconPath } : {}),
       backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#FFFFFF',
       webPreferences: {
         preload: join(__dirname, '../../preload/dist/index.cjs'),
