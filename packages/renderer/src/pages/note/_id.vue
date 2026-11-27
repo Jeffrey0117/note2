@@ -4,7 +4,7 @@
     class="editor mx-auto relative px-4 lg:px-0 pb-6"
   >
     <template v-if="editor">
-      <note-menu v-bind="{ editor, id, note }" class="mb-6" />
+      <note-menu v-bind="{ editor, id, note }" class="mb-2" />
       <transition
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0 translate-y-4"
