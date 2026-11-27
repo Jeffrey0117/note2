@@ -1,15 +1,5 @@
-const locales = import.meta.glob('@/assets/locales/*.json', { eager: true });
+// note2 只有繁體中文一種語言。
+// 仍然回傳 Promise，因為原本的元件都是 `await useTranslation()` 這樣用。
+import zhTW from '@/assets/locales/zh.json';
 
-export const useTranslation = async (fallback = 'en') => {
-  const selectedLanguage = localStorage.getItem('selectedLanguage') || fallback;
-  try {
-    const fallbackData =
-      locales[`/src/assets/locales/${fallback}.json`]?.default ?? {};
-    const selectedData =
-      locales[`/src/assets/locales/${selectedLanguage}.json`]?.default ?? {};
-    return { ...fallbackData, ...selectedData };
-  } catch (error) {
-    console.error('Error loading translations:', error);
-    return null;
-  }
-};
+export const useTranslation = async () => zhTW;

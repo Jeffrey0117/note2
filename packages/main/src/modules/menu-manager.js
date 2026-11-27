@@ -15,8 +15,7 @@ export class MenuManager {
 
     await this.setupContextMenu();
 
-    const selectedLanguage = localStorage.getItem('selectedLanguage') || 'en';
-    const translations = await this.getTranslations(selectedLanguage);
+    const translations = await this.getTranslations();
 
     await this.createApplicationMenu(translations);
     await this.createDockMenu(translations);
@@ -30,13 +29,13 @@ export class MenuManager {
     if (!win) return;
 
     const menu = Menu.buildFromTemplate([
-      { role: 'undo' },
-      { role: 'redo' },
+      { role: 'undo', label: '還原' },
+      { role: 'redo', label: '重做' },
       { type: 'separator' },
-      { role: 'cut' },
-      { role: 'copy' },
-      { role: 'paste' },
-      { role: 'selectAll' },
+      { role: 'cut', label: '剪下' },
+      { role: 'copy', label: '複製' },
+      { role: 'paste', label: '貼上' },
+      { role: 'selectAll', label: '全選' },
       ...(isMac
         ? [
             { type: 'separator' },
@@ -82,8 +81,6 @@ export class MenuManager {
       // Window menu
       this.createWindowMenu(),
 
-      // Help menu
-      this.createHelpMenu(),
     ];
   }
 
@@ -98,73 +95,73 @@ export class MenuManager {
         { role: 'hideOthers' },
         { role: 'unhide' },
         { type: 'separator' },
-        { role: 'quit' },
+        { role: 'quit', label: '結束' },
       ],
     };
   }
 
   createFileMenu(translations) {
     return {
-      label: 'File',
+      label: '檔案',
       submenu: [
         {
           label: translations.commands.newNote,
           accelerator: 'CmdOrCtrl+N',
           click: () => this.addNoteFromMenu(),
         },
-        isMac ? { role: 'close' } : { role: 'quit' },
+        isMac ? { role: 'close', label: '關閉視窗' } : { role: 'quit', label: '結束' },
       ],
     };
   }
 
   createEditMenu() {
     return {
-      label: 'Edit',
+      label: '編輯',
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
+        { role: 'undo', label: '還原' },
+        { role: 'redo', label: '重做' },
         { type: 'separator' },
-        { role: 'cut' },
-        { role: 'copy' },
-        { role: 'paste' },
+        { role: 'cut', label: '剪下' },
+        { role: 'copy', label: '複製' },
+        { role: 'paste', label: '貼上' },
         ...(isMac
           ? [
               { role: 'pasteAndMatchStyle' },
-              { role: 'delete' },
-              { role: 'selectAll' },
+              { role: 'delete', label: '刪除' },
+              { role: 'selectAll', label: '全選' },
               { type: 'separator' },
               {
                 label: 'Speech',
                 submenu: [{ role: 'startSpeaking' }, { role: 'stopSpeaking' }],
               },
             ]
-          : [{ role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }]),
+          : [{ role: 'delete', label: '刪除' }, { type: 'separator' }, { role: 'selectAll', label: '全選' }]),
       ],
     };
   }
 
   createViewMenu() {
     return {
-      label: 'View',
+      label: '顯示方式',
       submenu: [
-        { role: 'reload' },
-        { role: 'forceReload' },
-        { role: 'toggleDevTools' },
+        { role: 'reload', label: '重新載入' },
+        { role: 'forceReload', label: '強制重新載入' },
+        { role: 'toggleDevTools', label: '開發人員工具' },
         { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        { role: 'resetZoom', label: '實際大小' },
+        { role: 'zoomIn', label: '放大' },
+        { role: 'zoomOut', label: '縮小' },
         { type: 'separator' },
-        { role: 'togglefullscreen' },
+        { role: 'togglefullscreen', label: '全螢幕' },
       ],
     };
   }
 
   createWindowMenu() {
     return {
-      label: 'Window',
+      label: '視窗',
       submenu: [
-        { role: 'minimize' },
+        { role: 'minimize', label: '最小化' },
         { role: 'zoom' },
         ...(isMac
           ? [
@@ -173,22 +170,7 @@ export class MenuManager {
               { type: 'separator' },
               { role: 'window' },
             ]
-          : [{ role: 'close' }]),
-      ],
-    };
-  }
-
-  createHelpMenu() {
-    return {
-      role: 'help',
-      submenu: [
-        {
-          label: 'Docs',
-          click: async () => {
-            const { shell } = require('electron');
-            await shell.openExternal('https://docs.beavernotes.com/');
-          },
-        },
+          : [{ role: 'close', label: '關閉視窗' }]),
       ],
     };
   }
@@ -211,36 +193,10 @@ export class MenuManager {
     app.dock?.setMenu(dockMenu);
   }
 
-  async getTranslations(lang = 'en') {
-    const supportedLangs = [
-      'en',
-      'de',
-      'es',
-      'fr',
-      'it',
-      'nl',
-      'tr',
-      'ru',
-      'uk',
-      'zh',
-    ];
-
-    if (!supportedLangs.includes(lang)) lang = 'en';
-
-    try {
-      const translations = await import(
-        `../../../renderer/src/assets/locales/${lang}.json`
-      );
-      return translations.default;
-    } catch (error) {
-      console.error(
-        `Failed to load translations for ${lang}, falling back to English.`,
-        error
-      );
-      const fallback = await import(
-        `../../../renderer/src/pages/settings/locales/${lang}.json`
-      );
-      return fallback.default;
-    }
+  async getTranslations() {
+    const translations = await import(
+      '../../../renderer/src/assets/locales/zh.json'
+    );
+    return translations.default;
   }
 }

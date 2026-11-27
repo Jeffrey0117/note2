@@ -2,7 +2,6 @@
   <div
     v-if="note"
     class="editor mx-auto relative px-4 lg:px-0 pb-6"
-    :style="{ 'padding-bottom': isLocked ? 0 : null }"
   >
     <button
       v-if="
@@ -10,19 +9,16 @@
         ($route.query.linked && !store.inReaderMode)
       "
       class="ltr:left-0 rtl:right-0 ml-24 mt-4 fixed group print:hidden"
-      title="Alt+Arrow left"
+      title="返回"
       @click="goBack"
     >
       <v-remixicon
         name="riArrowDownLine"
         class="mr-2 -ml-1 rtl:ml-0 group-hover:-translate-x-1 transform transition rotate-90 rtl:-rotate-90"
       />
-      <span v-if="$route.query.linked && !store.inReaderMode">
-        {{ translations.editor.previousNote || '-' }}
-      </span>
     </button>
 
-    <template v-if="editor && !note.isLocked">
+    <template v-if="editor">
       <note-menu v-bind="{ editor, id, note }" class="mb-6" />
       <transition
         enter-active-class="transition duration-200 ease-out"
@@ -41,7 +37,6 @@
       </transition>
     </template>
     <div
-      v-if="!isLocked"
       ref="titleDiv"
       contenteditable="true"
       class="text-5xl outline-none block font-bold bg-transparent w-full mb-6 cursor-text title-placeholder"
@@ -49,32 +44,7 @@
       @input="updateNote({ title: $event.target.innerText })"
       @keydown="disallowedEnter"
     ></div>
-    <div v-else class="flex flex-col items-center justify-center h-screen">
-      <v-remixicon
-        class="w-24 h-auto text-gray-600 dark:text-white"
-        name="riLockLine"
-      />
-      <p class="text-center pb-2 text-gray-600 dark:text-gray-200">
-        {{ translations.card.unlockToEdit }}
-      </p>
-      <div class="pb-2">
-        <button
-          class="ui-button py-2 text-center h-10 relative transition focus:ring-2 ring-secondary bg-input py-2 px-3 rounded-lg w-64"
-          @click="unlockNote(note.id)"
-        >
-          {{ translations.card.unlock }}
-        </button>
-      </div>
-      <router-link
-        class="ui-button py-2 text-center h-10 relative transition focus:ring-2 ring-secondary bg-input py-2 px-3 rounded-lg w-64"
-        :to="`/`"
-      >
-        {{ translations.index.close }}
-      </router-link>
-    </div>
-
     <note-editor
-      v-if="!isLocked"
       :id="$route.params.id"
       ref="noteEditor"
       :key="$route.params.id"
@@ -102,10 +72,7 @@ import {
 import { useTranslation } from '@/composable/translations';
 import { useRouter, onBeforeRouteLeave, useRoute } from 'vue-router';
 import { useNoteStore } from '@/store/note';
-import { usePasswordStore } from '@/store/passwd';
-import { useLabelStore } from '@/store/label';
 import { useStore } from '@/store';
-import { useDialog } from '@/composable/dialog';
 import { useStorage } from '@/composable/storage';
 import { debounce } from '@/utils/helper';
 import Mousetrap from '@/lib/mousetrap';
@@ -122,9 +89,7 @@ export default {
     const router = useRouter();
     const storage = useStorage();
     const noteStore = useNoteStore();
-    const labelStore = useLabelStore();
     const appStore = useAppStore();
-    const dialog = useDialog();
 
     const editor = shallowRef(null);
     const noteEditor = ref();
@@ -132,19 +97,6 @@ export default {
 
     const id = computed(() => route.params.id);
     const note = computed(() => noteStore.getById(id.value));
-    const isLocked = computed(() => note.value && note.value.isLocked);
-
-    watch(
-      id,
-      (n) => {
-        if (!appStore.setting.collapsibleHeading && !isLocked.value) {
-          noteStore.convertNote(n);
-        }
-      },
-      {
-        immediate: true,
-      }
-    );
 
     const showBack = computed(() => {
       const back = router.options.history.state.back;
@@ -269,20 +221,6 @@ export default {
     onBeforeRouteLeave(async () => {
       await flushPendingNote();
 
-      const labels = new Set();
-      const labelEls =
-        editor.value?.options.element.querySelectorAll('[data-mention]') ?? [];
-
-      Array.from(labelEls).forEach((el) => {
-        const labelId = el.dataset.id;
-
-        if (labelStore.data.includes(labelId)) labels.add(labelId);
-      });
-
-      noteStore.update(route.params.id, {
-        labels: [...labels],
-      });
-
       Mousetrap.unbind('mod+f');
     });
 
@@ -328,46 +266,6 @@ export default {
       }
     );
 
-    async function unlockNote(note) {
-      const passwordStore = usePasswordStore();
-      const noteStore = useNoteStore();
-
-      dialog.prompt({
-        title: translations.value.card.enterPasswd,
-        okText: translations.value.card.unlock,
-        cancelText: translations.value.card.cancel,
-        placeholder: translations.value.card.password,
-        onConfirm: async (enteredPassword) => {
-          try {
-            const hassharedKey = await passwordStore.retrieve();
-
-            if (!hassharedKey) {
-              try {
-                console.log('test');
-                await noteStore.unlockNote(note, enteredPassword);
-                await passwordStore.setsharedKey(enteredPassword);
-              } catch (error) {
-                alert(translations.value.card.wrongPasswd);
-                return;
-              }
-            } else {
-              const isValidPassword = await passwordStore.isValidPassword(
-                enteredPassword
-              );
-              if (isValidPassword) {
-                await noteStore.unlockNote(note, enteredPassword);
-              } else {
-                alert(translations.value.card.wrongPasswd);
-              }
-            }
-          } catch (error) {
-            console.error('Error unlocking note:', error);
-            alert(translations.value.card.wrongPasswd);
-          }
-        },
-      });
-    }
-
     const titleDiv = ref(null);
 
     onMounted(() => {
@@ -395,7 +293,6 @@ export default {
       note,
       translations,
       store,
-      unlockNote,
       editor,
       showSearch,
       updateNote,
@@ -403,7 +300,6 @@ export default {
       closeSearch,
       disallowedEnter,
       autoScroll,
-      isLocked,
     };
   },
 };

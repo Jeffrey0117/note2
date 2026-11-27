@@ -10,14 +10,14 @@
       </button>
       <button
         class="w-10 h-10 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 dark:text-neutral-300 transition-colors"
-        title="Edit link"
+        title="編輯連結"
         @click="startEditing"
       >
         <v-remixicon name="riPencilLine" class="size-5" />
       </button>
       <button
         class="w-10 h-10 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 dark:text-neutral-300 transition-colors"
-        title="Remove link"
+        title="移除連結"
         @click="editor.chain().focus().unsetLink().run()"
       >
         <v-remixicon name="riLinkUnlinkM" class="size-5" />
@@ -32,7 +32,7 @@
           v-model="currentLinkVal"
           type="url"
           :placeholder="
-            translations.editor.linkPlaceholder || 'Enter URL or @note'
+            translations.editor.linkPlaceholder || '輸入網址'
           "
           class="flex-1 min-w-0 px-2 py-1 rounded-md bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-shadow"
           @keydown="keydownHandler"
@@ -41,14 +41,14 @@
         />
         <button
           class="w-10 h-10 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 dark:text-neutral-300 transition-colors"
-          title="Cancel"
+          title="取消"
           @click="cancelEditing"
         >
           <v-remixicon name="riCloseLine" class="size-5" />
         </button>
         <button
           class="w-10 h-10 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 dark:text-neutral-300 transition-colors"
-          title="Save"
+          title="儲存"
           :disabled="!currentLinkVal.trim()"
           @click="saveAndClose"
         >
@@ -72,7 +72,7 @@
               {{
                 note.title ||
                 translations.editor.untitledNote ||
-                'Untitled Note'
+                '新備忘錄'
               }}
             </ui-list-item>
           </ui-list>
@@ -81,7 +81,7 @@
           v-else-if="currentLinkVal.startsWith('@') && notes.length === 0"
           class="px-3 py-2 text-sm text-neutral-500 dark:text-neutral-400 italic"
         >
-          No matching notes found
+          找不到備忘錄
         </div>
       </expand-transition>
     </div>

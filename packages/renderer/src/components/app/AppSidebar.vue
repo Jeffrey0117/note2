@@ -22,16 +22,6 @@
       <v-remixicon name="riFolderAddLine" />
     </button>
     <button
-      v-tooltip:right="
-        translations.sidebar.editedNote + ' (' + keyBinding + '+Shift+W)'
-      "
-      class="transition dark:hover:text-[color:var(--selected-dark-text)] hover:text-neutral-800 p-2 mb-4"
-      :class="{ 'text-primary': $route.name === 'Note' }"
-      @click="openLastEdited"
-    >
-      <v-remixicon name="riEditLine" />
-    </button>
-    <button
       v-for="nav in navs"
       :key="nav.name"
       v-tooltip:right="
@@ -49,40 +39,19 @@
     <div class="flex-grow"></div>
     <button
       v-tooltip:right="
-        translations.sidebar.toggleSync + ' (' + keyBinding + '+Shift+Y)'
-      "
-      :class="[spinning ? 'text-primary' : '']"
-      class="transition p-2 mb-4"
-      @click="manualSync"
-    >
-      <v-remixicon
-        name="riLoopRightLine"
-        :class="spinning ? 'animate-spin' : ''"
-      />
-    </button>
-    <button
-      v-tooltip:right="
         translations.sidebar.toggleDarkTheme + ' (' + keyBinding + '+Shift+L)'
       "
       :class="[theme.isDark() ? 'text-primary' : '']"
-      class="transition p-2 mb-4"
+      class="transition p-2"
       @click="theme.setTheme(theme.isDark() ? 'light' : 'dark')"
     >
       <v-remixicon :name="theme.isDark() ? 'riSunLine' : 'riMoonClearLine'" />
     </button>
-    <router-link
-      v-tooltip:right="translations.settings.title + ' (' + keyBinding + '+,)'"
-      to="/settings"
-      class="transition dark:hover:text-[color:var(--selected-dark-text)] hover:text-neutral-800 p-2"
-      active-class="text-primary dark:text-primary"
-    >
-      <v-remixicon name="riSettingsLine" />
-    </router-link>
   </aside>
 </template>
 
 <script>
-import { shallowReactive, onUnmounted, onMounted, computed, ref } from 'vue';
+import { onUnmounted, onMounted, computed, ref } from 'vue';
 import { useTranslation } from '@/composable/translations';
 import { useTheme } from '@/composable/theme';
 import { useRouter, useRoute } from 'vue-router';
@@ -90,30 +59,19 @@ import emitter from 'tiny-emitter/instance';
 import Mousetrap from '@/lib/mousetrap';
 import { useNoteStore } from '@/store/note';
 import { useFolderStore } from '../../store/folder';
-import { forceSyncNow } from '@/utils/sync';
 import { useAppStore } from '../../store/app';
 
 export default {
   setup() {
-    const spinning = ref(false);
     const theme = useTheme();
     const route = useRoute();
     const router = useRouter();
     const appStore = useAppStore();
     const noteStore = useNoteStore();
     const folderStore = useFolderStore();
-    const defaultPath = appStore.setting.defaultPath;
 
     const isMacOS = navigator.platform.toUpperCase().includes('MAC');
     const keyBinding = isMacOS ? 'Cmd' : 'Ctrl';
-
-    const state = shallowReactive({
-      dataDir: '',
-      password: '',
-      fontSize: '16',
-      withPassword: false,
-      lastUpdated: null,
-    });
 
     const navs = computed(() => [
       {
@@ -125,46 +83,23 @@ export default {
           router.push('/');
         },
       },
-      {
-        name: translations.value.sidebar.archive,
-        path: '/?archived=true',
-        icon: 'riArchiveDrawerLine',
-        shortcut: 'mod+Shift+A',
-        action: () => {
-          router.push('/?archived=true');
-        },
-      },
     ]);
 
     const shortcuts = {
       'mod+n': addNote,
-      'mod+,': openSettings,
       'mod+shift+f': addFolder,
-      'mod+shift+w': openLastEdited,
       'mod+shift+n': () => router.push('/'),
-      'mod+shift+a': () => router.push('/?archived=true'),
       'mod+shift+l': () => theme.setTheme(theme.isDark() ? 'light' : 'dark'),
-      'mod+shift+y': () => manualSync(),
     };
 
     emitter.on('new-note', addNote);
     emitter.on('new-folder', addFolder);
-    emitter.on('open-settings', openSettings);
     emitter.on('dark', () => theme.setTheme('dark'));
     emitter.on('light', () => theme.setTheme('light'));
 
     Mousetrap.bind(Object.keys(shortcuts), (event, combo) => {
       shortcuts[combo]();
     });
-
-    function openSettings() {
-      router.push('/settings');
-    }
-
-    function openLastEdited() {
-      const noteId = appStore.setting.lastNoteEdit;
-      if (noteId) router.push(`/note/${noteId}`);
-    }
 
     const currentFolderId = computed(() =>
       route.name === 'Folder' ? route.params.id ?? null : null
@@ -194,9 +129,7 @@ export default {
           ? currentFolderId.value
           : null;
 
-      folderStore.add({ parentId }).then(({ id }) => {
-        console.log(`${id}`);
-      });
+      await folderStore.add({ parentId });
     }
 
     if (typeof window !== 'undefined') {
@@ -205,8 +138,7 @@ export default {
 
     onUnmounted(() => {
       emitter.off('new-note', addNote);
-      emitter.off('open-settings', openSettings);
-      state.dataDir = defaultPath;
+      emitter.off('new-folder', addFolder);
     });
 
     const translations = ref({
@@ -222,32 +154,19 @@ export default {
       });
     });
 
-    const handleNavigation = async (nav) => {
+    const handleNavigation = (nav) => {
       router.push(nav.path);
-      emitter.emit('clear-label');
     };
 
-    function manualSync() {
-      spinning.value = true;
-
-      forceSyncNow();
-
-      setTimeout(() => {
-        spinning.value = false;
-      }, 1000);
-    }
 
     return {
       navs,
       translations,
       theme,
-      spinning,
       currentFolderId,
       addNote,
       addFolder,
       noteStore,
-      manualSync,
-      openLastEdited,
       keyBinding,
       handleNavigation,
     };

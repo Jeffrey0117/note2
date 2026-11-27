@@ -6,7 +6,6 @@ import { copySync, removeSync, existsSync } from 'fs-extra';
 import { WindowManager } from './modules/window-manager.js';
 import { ProtocolManager } from './modules/protocol-manager.js';
 import { IPCHandlers } from './modules/ipc-handlers.js';
-import { AutoUpdater } from './modules/auto-updater.js';
 import { MenuManager } from './modules/menu-manager.js';
 import { FileHandler } from './modules/file-handler.js';
 
@@ -35,7 +34,6 @@ class Application {
     this.windowManager = new WindowManager();
     this.protocolManager = new ProtocolManager();
     this.ipcHandlers = new IPCHandlers();
-    this.autoUpdater = new AutoUpdater();
     this.menuManager = new MenuManager();
     this.fileHandler = new FileHandler();
 
@@ -49,7 +47,6 @@ class Application {
       await this.protocolManager.initialize();
       await this.ipcHandlers.initialize(this.windowManager);
       await this.windowManager.createWindow();
-      await this.autoUpdater.initialize(this.windowManager);
       await this.menuManager.initialize(this.windowManager);
 
       if (pendingFilePath) {
@@ -88,7 +85,16 @@ class Application {
   }
 }
 
+// 資料夾名稱沿用原版，改名會讓既有的備忘錄找不到
 app.setName('Beaver Notes');
+
+// 開發時讓外部工具能連進來看畫面：NOTE2_DEBUG_PORT=9333
+if (process.env.NOTE2_DEBUG_PORT) {
+  app.commandLine.appendSwitch(
+    'remote-debugging-port',
+    process.env.NOTE2_DEBUG_PORT
+  );
+}
 
 let pendingFilePath = null;
 app.on('open-file', (event, filePath) => {

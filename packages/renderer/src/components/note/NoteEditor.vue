@@ -13,10 +13,8 @@
 <script>
 import { onMounted, onBeforeUnmount, watch } from 'vue';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
-import { useRouter } from 'vue-router';
-import { extensions, CollapseHeading, heading, dropFile } from '@/lib/tiptap';
+import { extensions, dropFile } from '@/lib/tiptap';
 import NoteBubbleMenu from './NoteBubbleMenu.vue';
-import { useAppStore } from '../../store/app';
 
 export default {
   components: { EditorContent, NoteBubbleMenu },
@@ -27,11 +25,8 @@ export default {
   },
   emits: ['init', 'update', 'update:modelValue'],
   setup(props, { emit }) {
-    const router = useRouter();
-    const appStore = useAppStore();
 
     const exts = [...extensions, dropFile.configure({ id: props.id })];
-    exts.push(appStore.setting.collapsibleHeading ? CollapseHeading : heading);
 
     const editor = useEditor({
       content: props.modelValue,
@@ -43,16 +38,7 @@ export default {
     function handleClick(view, pos, { target, altKey }) {
       const closestAnchor = target.closest('a');
       if (closestAnchor?.hasAttribute('tiptap-url') && altKey) {
-        if (closestAnchor.href.startsWith('note://')) {
-          const noteId = closestAnchor.href.slice(7);
-          router.push({
-            name: 'Note',
-            params: { id: noteId },
-            query: { linked: true },
-          });
-        } else {
-          window.open(closestAnchor.href, '_blank', 'noopener');
-        }
+        window.open(closestAnchor.href, '_blank', 'noopener');
       }
     }
 

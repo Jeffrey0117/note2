@@ -22,71 +22,11 @@
       </span>
     </div>
 
-    <!-- Filters row -->
-    <div class="flex flex-row w-full md:w-auto space-x-2">
-      <!-- Label filter -->
-      <div class="flex items-center divide-x btn-group flex-1">
-        <ui-button
-          v-tooltip="
-            label === ''
-              ? translations.filter.selectLabel
-              : translations.filter.deleteLabel
-          "
-          icon
-          class="ltr:rounded-r-none rtl:rounded-l-none"
-          @click="deleteLabel"
-        >
-          <v-remixicon
-            :name="label === '' ? 'riPriceTag3Line' : 'riDeleteBin6Line'"
-          />
-        </ui-button>
-        <ui-select
-          :model-value="newLabel"
-          class="w-full"
-          :placeholder="translations.filter.selectLabel || '-'"
-          @change="$emit('update:label', $event)"
-        >
-          <option v-for="item in labels" :key="item" :value="item">
-            {{ item }}
-          </option>
-        </ui-select>
-      </div>
-
-      <!-- Sort filter -->
-      <div class="flex items-center divide-x btn-group flex-1">
-        <ui-button
-          v-tooltip="
-            sortOrder === 'asc'
-              ? translations.filter.ascending
-              : translations.filter.descending
-          "
-          icon
-          class="ltr:rounded-r-none rtl:rounded-l-none"
-          @click="
-            $emit('update:sortOrder', sortOrder === 'asc' ? 'desc' : 'asc')
-          "
-        >
-          <v-remixicon
-            :name="sortOrder === 'asc' ? 'riSortAsc' : 'riSortDesc'"
-          />
-        </ui-button>
-        <ui-select
-          :model-value="sortBy"
-          class="w-full"
-          @change="$emit('update:sortBy', $event)"
-        >
-          <option v-for="(name, id) in sorts" :key="id" :value="String(id)">
-            {{ name }}
-          </option>
-        </ui-select>
-      </div>
-    </div>
   </div>
 </template>
 
 <script>
 import { watch, ref, onUnmounted, onMounted, computed } from 'vue';
-import emitter from 'tiny-emitter/instance';
 import { useTranslation } from '@/composable/translations';
 import { useDialog } from '@/composable/dialog';
 import Mousetrap from '@/lib/mousetrap';
@@ -148,10 +88,6 @@ export default {
       const trans = await useTranslation();
       if (trans) translations.value = trans;
 
-      emitter.on('clear-label', () => {
-        emit('update:label', '');
-        newLabel.value = '';
-      });
     });
 
     onUnmounted(() => {

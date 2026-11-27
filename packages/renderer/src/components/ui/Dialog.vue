@@ -56,9 +56,9 @@ const defaultOptions = {
   label: '',
   auth: [],
   allowedEmpty: true,
-  okText: 'Confirm',
+  okText: '確定',
   okVariant: 'primary',
-  cancelText: 'Cancel',
+  cancelText: '取消',
   onConfirm: null,
   onCancel: null,
 };

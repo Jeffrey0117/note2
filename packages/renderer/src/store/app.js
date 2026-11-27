@@ -82,8 +82,8 @@ export const useAppStore = defineStore('appStore', () => {
     }),
     // Language / locale
     selectedLanguage: useLocalStorage('selectedLanguage', {
-      defaultValue: 'en',
-      parse: (v) => v || 'en',
+      defaultValue: 'zh',
+      parse: () => 'zh',
     }),
     // Sync
     autoSync: useLocalStorage('autoSync', {

@@ -12,7 +12,7 @@
       />
       <v-remixicon
         name="riFolderOpenLine"
-        title="Open image"
+        title="選擇圖片"
         class="dark:text-neutral-200 text-neutral-600 mr-3"
         @click="editorImage.select()"
       />

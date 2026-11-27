@@ -2,7 +2,7 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import MarkdownIt from 'markdown-it';
 import { generateJSON } from '@tiptap/core';
-import { extensions, CollapseHeading, heading } from '@/lib/tiptap';
+import { extensions } from '@/lib/tiptap';
 
 export const Paste = Extension.create({
   name: 'paste',
@@ -74,11 +74,7 @@ export const Paste = Extension.create({
                 const sanitizedHtml = container.innerHTML;
 
                 try {
-                  const json = generateJSON(sanitizedHtml, [
-                    ...extensions,
-                    CollapseHeading,
-                    heading,
-                  ]);
+                  const json = generateJSON(sanitizedHtml, extensions);
                   insertIntelligently(json);
                 } catch (error) {
                   console.error('Error generating JSON from HTML:', error);
@@ -96,11 +92,7 @@ export const Paste = Extension.create({
                   const normalizedText = text.replace(/\r\n?/g, '\n');
 
                   const parsedHtml = md.render(normalizedText);
-                  const json = generateJSON(parsedHtml, [
-                    ...extensions,
-                    CollapseHeading,
-                    heading,
-                  ]);
+                  const json = generateJSON(parsedHtml, extensions);
 
                   insertIntelligently(json);
                 } catch (error) {

@@ -1,6 +1,4 @@
 import { Extension } from '@tiptap/core';
-import { saveFile } from '@/utils/copy-doc';
-import { useStore } from '@/store';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import { insertImages } from './image';
 
@@ -38,7 +36,7 @@ export const dropFile = Extension.create({
                 for (const file of files) {
                   const mimeType = file.type;
 
-                  // Ignore image files
+                  // 只收圖片，其他檔案不處理
                   if (mimeType.startsWith('image/')) {
                     const imageFiles = Array.from(
                       event.dataTransfer.files
@@ -66,22 +64,6 @@ export const dropFile = Extension.create({
                     return true;
                   }
 
-                  const store = useStore();
-                  const noteId = store.activeNoteId;
-
-                  const { fileName, relativePath } = await saveFile(
-                    file,
-                    noteId
-                  );
-                  const src = `${relativePath}`;
-
-                  if (mimeType.startsWith('audio/')) {
-                    editor.commands.setAudio(src);
-                  } else if (mimeType.startsWith('video/')) {
-                    editor.commands.setVideo(src);
-                  } else {
-                    editor.commands.setFileEmbed(src, fileName);
-                  }
                 }
                 return true;
               } catch (error) {

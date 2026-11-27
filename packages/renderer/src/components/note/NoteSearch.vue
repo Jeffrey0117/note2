@@ -61,7 +61,7 @@
           :disabled="!state.replaceWith"
           @click="replaceText"
         >
-          {{ translations.search.replace || 'Replace' }}
+          {{ translations.search.replace || '取代' }}
         </ui-button>
 
         <!-- Replace All Button -->
@@ -70,7 +70,7 @@
           :disabled="!state.replaceWith"
           @click="replaceAllText"
         >
-          {{ translations.search.replaceAll || 'Replace All' }}
+          {{ translations.search.replaceAll || '全部取代' }}
         </ui-button>
 
         <!-- Case Sensitivity Toggle -->
@@ -208,7 +208,7 @@
                   class="px-3 py-2 text-xs"
                   @click="replaceText"
                 >
-                  {{ translations.search.replace || 'Replace' }}
+                  {{ translations.search.replace || '取代' }}
                 </ui-button>
 
                 <!-- Replace All Button -->
@@ -217,7 +217,7 @@
                   class="px-3 py-2 text-xs"
                   @click="replaceAllText"
                 >
-                  {{ translations.search.replaceAll || 'All' }}
+                  {{ translations.search.replaceAll || '全部' }}
                 </ui-button>
 
                 <!-- Case Sensitivity Toggle -->

@@ -46,7 +46,7 @@ export class WindowManager {
       this.mainWindow?.show();
 
       if (this.env.MODE === 'development') {
-        this.mainWindow?.webContents.openDevTools();
+        if (process.env.NOTE2_DEVTOOLS) this.mainWindow?.webContents.openDevTools();
       }
     });
 

@@ -1,23 +1,9 @@
 <template>
-  <app-command-prompt />
   <app-sidebar v-show="!store.inReaderMode" />
   <div
     v-show="store.inReaderMode"
     class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"
   ></div>
-
-  <div
-    v-show="updateBanner.show"
-    class="flex fixed bottom-0 mx-auto align-center items-center w-full z-50"
-  >
-    <ui-banner
-      :content="updateBanner.content"
-      :primary-text="updateBanner.primaryText"
-      :secondary-text="updateBanner.secondaryText"
-      @button-1="handleUpdateInstall"
-      @button-2="handleUpdateDismiss"
-    />
-  </div>
 
   <main v-if="retrieved" :class="{ 'pl-16 print:p-2': !store.inReaderMode }">
     <router-view />
@@ -37,38 +23,20 @@ import { ref, onMounted, onUnmounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTheme } from './composable/theme';
 import { useStore } from './store';
-import { useNoteStore } from './store/note';
-import { useLabelStore } from './store/label';
-import notes from './utils/notes';
 import AppSidebar from './components/app/AppSidebar.vue';
-import AppCommandPrompt from './components/app/AppCommandPrompt.vue';
 import Mousetrap from '@/lib/mousetrap';
 import { useAppStore } from './store/app';
 import { useTranslation } from './composable/translations';
-import { importBEA } from './utils/share/BEA';
 
 export default {
   components: {
     AppSidebar,
-    AppCommandPrompt,
   },
   setup() {
-    const { onFileOpened } = window.electron;
     const theme = useTheme();
     const store = useStore();
     const router = useRouter();
-    const noteStore = useNoteStore();
-    const labelStore = useLabelStore();
     const retrieved = ref(false);
-
-    // Update banner state
-    const updateBanner = reactive({
-      show: false,
-      content: '',
-      primaryText: '',
-      secondaryText: '',
-      version: '',
-    });
 
     const appStore = useAppStore();
 
@@ -99,32 +67,6 @@ export default {
     };
     const translations = ref({ dialog: {}, settings: {} });
 
-    // Handle update banner actions
-    const handleUpdateInstall = () => {
-      window.electron.ipcRenderer.callMain('install-update');
-      updateBanner.show = false;
-    };
-
-    const handleUpdateDismiss = () => {
-      updateBanner.show = false;
-    };
-
-    // Listen for update banner events
-    const setupUpdateListeners = () => {
-      if (window.electron && window.electron.ipcRenderer) {
-        const handleUpdateBanner = (bannerData) => {
-          updateBanner.content = bannerData.content;
-          updateBanner.primaryText = bannerData.primaryText;
-          updateBanner.secondaryText = bannerData.secondaryText;
-          updateBanner.version = bannerData.version;
-          updateBanner.show = true;
-        };
-
-        // Store the handler so we can access it
-        window.handleUpdateBanner = handleUpdateBanner;
-      }
-    };
-
     onMounted(async () => {
       await useTranslation().then((trans) => {
         if (trans) {
@@ -152,81 +94,20 @@ export default {
         });
       }
 
-      setupUpdateListeners();
-
-      // Notify main process that renderer is ready
-      try {
-        await window.electron.ipcRenderer.callMain('renderer-ready');
-      } catch (error) {
-        console.error(
-          'Error notifying main process that renderer is ready:',
-          error
-        );
-      }
-
-      // Check for updates if auto-update is enabled
-      try {
-        const autoUpdateEnabled = await window.electron.ipcRenderer.callMain(
-          'get-auto-update-status'
-        );
-
-        if (autoUpdateEnabled) {
-          // Add a small delay to ensure everything is fully initialized
-          setTimeout(async () => {
-            await window.electron.ipcRenderer.callMain('check-for-updates');
-          }, 1000);
-        }
-      } catch (error) {
-        console.error('Error checking auto-update status:', error);
-      }
     });
 
     onUnmounted(() => {
       appStore.updateToStorage();
     });
 
-    const isFirstTime = appStore.setting.firstTime;
+    store.retrieve().then(() => (retrieved.value = true));
 
-    if (!isFirstTime) {
-      const promises = Promise.allSettled(
-        Object.values(notes).map(({ title, content, id }) =>
-          noteStore.add({ id, title, content: JSON.parse(content) })
-        )
-      );
-
-      labelStore.add('Introduction');
-      labelStore.add('Tutorial');
-
-      promises.then(() => {
-        const note = noteStore.notes.find(
-          ({ title }) => title === 'Welcome to Beaver Notes'
-        );
-
-        if (note) router.push(`/note/${note.id}`);
-
-        appStore.setSettingStorage('firstTime', false);
-        appStore.setSettingStorage('spellcheckEnabled', true);
-        retrieved.value = true;
-      });
-    } else {
-      store.retrieve().then(() => (retrieved.value = true));
-
-      if (appStore.setting.openLastEdited) {
-        const lastNoteEdit = appStore.setting.lastNoteEdit;
-        if (lastNoteEdit) {
-          router.push(`/note/${lastNoteEdit}`);
-        }
-      }
+    if (appStore.setting.openLastEdited) {
+      const lastNoteEdit = appStore.setting.lastNoteEdit;
+      if (lastNoteEdit) router.push(`/note/${lastNoteEdit}`);
     }
 
     theme.loadTheme();
-
-    onFileOpened(async (path) => {
-      await router.isReady();
-      while (!retrieved.value) await new Promise((r) => setTimeout(r, 100));
-      if (await importBEA(path, router, store))
-        console.log('Import + navigation OK');
-    });
 
     window.electron.ipcRenderer.callMain(
       'app:set-zoom',
@@ -255,9 +136,6 @@ export default {
       retrieved,
       zoom,
       appStore,
-      updateBanner,
-      handleUpdateInstall,
-      handleUpdateDismiss,
     };
   },
 };

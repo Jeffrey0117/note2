@@ -69,9 +69,7 @@
         </div>
       </template>
       <template
-        v-for="name in $route.query.archived
-          ? ['archived']
-          : ['bookmarked', 'all']"
+        v-for="name in ['bookmarked', 'all']"
         :key="name"
       >
         <p
@@ -92,7 +90,6 @@
           <home-note-card
             :key="note.id"
             :note-id="note.id"
-            :is-locked="note.isLocked"
             v-bind="{ note }"
             :class="{
               'opacity-50 transform rotate-2': draggedNoteId === note.id,
@@ -112,7 +109,7 @@
 
     <div v-else class="text-center">
       <img
-        :src="$route.query.archived === 'true' ? ArchiveImg : HomeImg"
+        :src="HomeImg"
         class="mx-auto w-1/4"
       />
       <p
@@ -163,7 +160,6 @@ import {
 import HomeNoteCard from '@/components/home/HomeNoteCard.vue';
 import KeyboardNavigation from '@/utils/keyboard-navigation';
 import HomeImg from '@/assets/images/home.png';
-import ArchiveImg from '@/assets/images/archive.png';
 import HomeFolderCard from '../components/home/HomeFolderCard.vue';
 import { useFolderStore } from '../store/folder';
 import HomeSearch from '../components/home/HomeSearch.vue';
@@ -234,8 +230,8 @@ export default {
       notes: [],
       query: '',
       activeLabel: '',
-      sortBy: 'createdAt',
-      sortOrder: 'asc',
+      sortBy: 'updatedAt',
+      sortOrder: 'desc',
     });
 
     const sortedNotes = computed(() =>
@@ -569,7 +565,7 @@ export default {
             }
           }
 
-          if (isArchived) return filteredNotes.archived.push(note);
+          if (isArchived) return;
           isBookmarked
             ? filteredNotes.bookmarked.push(note)
             : filteredNotes.all.push(note);
@@ -656,8 +652,6 @@ export default {
     onMounted(async () => {
       window.addEventListener('mouseup', handleMouseUp);
 
-      const sortState = appStore.setting.sortNotes;
-      if (sortState) Object.assign(state, sortState);
 
       keyboardNavigation.value = new KeyboardNavigation({
         itemSelector: '.note-card',
@@ -720,7 +714,6 @@ export default {
       folders,
       deleteLabel,
       HomeImg,
-      ArchiveImg,
       draggedFolderId,
       handleNoteDragStart,
       handleFolderDragStart,
