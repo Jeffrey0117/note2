@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col md:flex-row items-start mb-6 md:space-x-4 space-y-2 md:space-y-0"
+    class="mb-2"
   >
     <!-- Search -->
     <div class="w-full md:flex-1 rtl:ml-4">
@@ -15,11 +15,6 @@
           @change="$emit('update:query', $event.toLocaleLowerCase())"
         />
       </div>
-      <span
-        class="text-sm text-neutral-600 dark:text-neutral-300 mt-1 hidden md:block"
-      >
-        {{ keyBinding }} {{ translations.filter.search || '-' }}
-      </span>
     </div>
 
   </div>

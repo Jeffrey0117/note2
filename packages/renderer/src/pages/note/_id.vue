@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="note"
-    class="editor mx-auto relative px-4 lg:px-0 pb-6"
+    class="editor relative px-6 pb-6"
   >
     <template v-if="editor">
       <note-menu v-bind="{ editor, id, note }" class="mb-2" />
@@ -24,7 +24,7 @@
     <div
       ref="titleDiv"
       contenteditable="true"
-      class="text-5xl outline-none block font-bold bg-transparent w-full mb-6 cursor-text title-placeholder"
+      class="text-3xl outline-none block font-bold bg-transparent w-full mb-6 cursor-text title-placeholder"
       :placeholder="translations.editor.untitledNote"
       @input="updateNote({ title: $event.target.innerText })"
       @keydown="disallowedEnter"
@@ -266,6 +266,6 @@ export default {
 }
 
 .editor {
-  max-width: var(--selected-width);
+  max-width: none;
 }
 </style>

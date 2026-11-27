@@ -1,62 +1,57 @@
 <template>
-  <ui-card
-    class="hover:ring-1 hover:ring-secondary hover:bg-primary/5 dark:hover:bg-primary/10 group note-card transition flex flex-col"
-    padding="p-5"
+  <div
+    class="note-card group flex items-center gap-3 px-3 py-3 rounded-lg cursor-pointer transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
     @click="openNote(note.id)"
   >
-    <div>
-      <div class="text-md font-semibold text-lg block line-clamp leading-tight">
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold truncate">
         {{ note.title || translations.card.untitledNote }}
+      </div>
+      <div class="text-sm text-neutral-500 dark:text-neutral-400 truncate">
+        <span class="mr-2">{{
+          formatDate(note.updatedAt || note.createdAt)
+        }}</span>
+        {{ truncateText(note.content, 120) || translations.card.content }}
       </div>
     </div>
     <div
-      class="text-neutral-600 block dark:text-[color:var(--selected-dark-text)] flex-1 overflow-hidden overflow-ellipsis"
-      style="min-height: 64px"
+      class="flex items-center gap-2 text-neutral-500 dark:text-neutral-300 flex-shrink-0"
     >
-      {{ truncateText(note.content, 160) || translations.card.content }}
-    </div>
-    <div
-      class="flex z-10 items-center mt-4 text-neutral-600 dark:text-neutral-200 gap-2"
-    >
-      <button
-        v-tooltip.group="
-          note.isBookmarked
-            ? translations.card.removeBookmark
-            : translations.card.bookmark
-        "
-        :class="[
-          note.isBookmarked
-            ? 'text-primary opacity-90 hover:opacity-100'
-            : 'hover:text-neutral-900 dark:hover:text-[color:var(--selected-dark-text)] transition',
-        ]"
-        @click.stop="toggleBookmark(note)"
-      >
-        <v-remixicon
-          :name="note.isBookmarked ? 'riBookmarkFill' : 'riBookmarkLine'"
-        />
-      </button>
       <button
         v-tooltip.group="translations.card.moveToFolder"
-        class="hover:text-neutral-900 dark:hover:text-[color:var(--selected-dark-text)] transition invisible group-hover:visible"
+        class="hover:text-neutral-900 dark:hover:text-white transition invisible group-hover:visible"
         @click.stop="showMoveModal = true"
       >
         <v-remixicon name="riFolderTransferLine" />
       </button>
       <button
         v-tooltip.group="translations.card.delete"
-        class="hover:text-red-500 rtl: dark:hover:text-red-400 transition invisible group-hover:visible"
+        class="hover:text-red-500 dark:hover:text-red-400 transition invisible group-hover:visible"
         @click.stop="deleteNote(note.id)"
       >
         <v-remixicon name="riDeleteBin6Line" />
       </button>
-      <div class="flex-grow"></div>
-      <p class="text-overflow">
-        {{ formatDate(note.updatedAt || note.createdAt) }}
-      </p>
+      <button
+        v-tooltip.group="
+          note.isBookmarked
+            ? translations.card.removeBookmark
+            : translations.card.bookmark
+        "
+        :class="
+          note.isBookmarked
+            ? 'text-primary'
+            : 'hover:text-neutral-900 dark:hover:text-white transition invisible group-hover:visible'
+        "
+        @click.stop="toggleBookmark(note)"
+      >
+        <v-remixicon
+          :name="note.isBookmarked ? 'riBookmarkFill' : 'riBookmarkLine'"
+        />
+      </button>
     </div>
 
     <folder-tree v-model="showMoveModal" :notes="[note]" mode="note" />
-  </ui-card>
+  </div>
 </template>
 
 <script setup>

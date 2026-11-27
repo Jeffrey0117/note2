@@ -1,10 +1,10 @@
 <template>
-  <ui-card
-    class="hover:ring-1 hover:ring-secondary hover:bg-primary/5 dark:hover:bg-primary/10 group transition flex flex-row items-center overflow-hidden"
+  <div
+    class="group flex flex-row items-center px-3 py-2 rounded-lg cursor-pointer transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
     @click="!isRenaming && $router.push(`/folder/${folder.id}`)"
   >
     <div
-      class="h-10 w-10 rounded-lg flex items-center justify-center bg-neutral-100 dark:bg-neutral-700 flex-shrink-0"
+      class="h-8 w-8 flex items-center justify-center flex-shrink-0"
     >
       <v-remixicon name="riFolder5Fill" class="w-6 h-6 text-primary" />
     </div>
@@ -66,7 +66,7 @@
       :folders="[folder]"
       mode="folder"
     />
-  </ui-card>
+  </div>
 </template>
 
 <script setup>

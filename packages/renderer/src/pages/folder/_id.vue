@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <template>
-  <div class="container pt-5">
+  <div class="px-6 pt-5">
     <div class="flex flex-col gap-2 mb-6">
       <div class="flex items-center gap-3 min-w-0">
         <v-remixicon
@@ -68,7 +68,7 @@
     />
   </div>
   <div
-    class="container pb-5"
+    class="px-6 pb-5"
     @mousedown="handleMouseDown"
     @mousemove="handleMouseMove"
   >
@@ -80,14 +80,14 @@
 
     <div
       v-if="noteStore.notes.length !== 0 || folders.all.length !== 0"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch mb-14"
+      class="flex flex-col mb-14"
       @mousedown="handleMouseDown"
       @mousemove="handleMouseMove"
       @click="handleGridClick"
     >
       <template v-if="folders.all.length">
         <p
-          class="col-span-full text-gray-600 dark:text-[color:var(--selected-dark-text)] capitalize mt-2"
+          class="text-sm text-neutral-500 dark:text-neutral-400 px-3 mt-4 mb-1"
         >
           {{ translations.index.folders }}
         </p>
@@ -125,7 +125,7 @@
       >
         <p
           v-if="notes[name].length !== 0"
-          class="col-span-full text-gray-600 dark:text-[color:var(--selected-dark-text)] capitalize mt-2"
+          class="text-sm text-neutral-500 dark:text-neutral-400 px-3 mt-4 mb-1"
         >
           {{ translations.index[name] }}
         </p>
@@ -146,7 +146,6 @@
               'opacity-50 transform rotate-2': draggedNoteId === note.id,
               'ring-2 ring-secondary': selectedItems.has(`note-${note.id}`),
             }"
-            class="h-full"
             draggable="true"
             @dragstart="handleNoteDragStart($event, note.id)"
             @dragend="handleDragEnd"
@@ -160,7 +159,7 @@
     <div v-else class="text-center">
       <img
         :src="HomeImg"
-        class="mx-auto w-1/4"
+        class="mx-auto w-40 mt-16"
       />
       <p
         class="max-w-md mx-auto dark:text-[color:var(--selected-dark-text)] text-gray-600 mt-2"
