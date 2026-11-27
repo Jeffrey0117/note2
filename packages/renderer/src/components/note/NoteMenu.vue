@@ -1,6 +1,9 @@
 <template>
   <!-- 備忘錄上面只有三顆：返回、核對清單、刪除。其他格式用鍵盤打。 -->
-  <div class="note-bar sticky top-0 z-20 flex items-center py-3 no-print">
+  <div
+    class="note-bar sticky top-0 z-20 flex items-center py-2 -mx-6 px-6 no-print"
+    :class="{ 'is-scrolled': scrolled }"
+  >
     <button v-tooltip="'返回'" class="note-bar__btn" @click="goBack">
       <v-remixicon name="riArrowDownLine" class="rotate-90" />
     </button>
@@ -48,6 +51,13 @@ export default {
     const dialog = useDialog();
     const translations = ref({ card: {} });
 
+    // 內容捲到按鈕列底下時才畫一條線，沒捲的時候不要有線
+    const scrolled = ref(false);
+    const onScroll = () => {
+      scrolled.value = window.scrollY > 4;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     function goBack() {
       const from = router.options.history.state.back;
       if (from && from.includes('/folder/')) router.back();
@@ -76,20 +86,25 @@ export default {
 
     onUnmounted(() => {
       Mousetrap.unbind(Object.keys(shortcuts));
+      window.removeEventListener('scroll', onScroll);
     });
 
     onMounted(async () => {
       translations.value = await useTranslation();
     });
 
-    return { goBack, deleteNote };
+    return { goBack, deleteNote, scrolled };
   },
 };
 </script>
 
 <style scoped>
 .note-bar {
-  @apply bg-white dark:bg-neutral-900;
+  @apply bg-white dark:bg-neutral-900 border-b border-transparent transition-colors;
+}
+
+.note-bar.is-scrolled {
+  @apply border-neutral-200 dark:border-neutral-700;
 }
 
 .note-bar__btn {
